@@ -1,0 +1,75 @@
+table Orders
+	lineageTag: 94134fe4-3bcc-4be5-acf3-652920562138
+
+	measure AOV = DIVIDE(SUM(Orders[Revenue]), COUNTROWS(Orders))
+		lineageTag: b0d625cf-f107-4208-bf41-08bda68a7736
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Order ID'
+		dataType: string
+		lineageTag: 3c6e0ccc-4c42-46f5-9f09-7158e227a937
+		summarizeBy: none
+		sourceColumn: Order ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer ID'
+		dataType: string
+		lineageTag: b46c9a2a-8c6e-4c79-bfd1-3c6bfad31006
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7b3fdee1-e615-4552-9069-925762e1b9b4
+		summarizeBy: none
+		sourceColumn: Order Date
+
+		variation Variation
+			isDefault
+			relationship: ecec22cb-3033-494d-9d2b-73ce547c3f6d
+			defaultHierarchy: LocalDateTable_334d5635-f47e-4e9e-858a-399ec1e330cf.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Cookies Shipped'
+		dataType: int64
+		formatString: 0
+		lineageTag: 19437f81-a4f6-4de6-a5ff-d071c50c668c
+		summarizeBy: sum
+		sourceColumn: Cookies Shipped
+
+		annotation SummarizationSetBy = Automatic
+
+	column Revenue
+		dataType: double
+		lineageTag: 2399ad76-0660-454a-8c66-7a97e5e89adb
+		summarizeBy: sum
+		sourceColumn: Revenue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\ENkir\Downloads\Kevin_Cookie_Company_Data.xlsx"), null, true),
+				    Orders_Sheet = Source{[Item="Orders",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Orders_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Order ID", type text}, {"Customer ID", type text}, {"Order Date", type date}, {"Cookies Shipped", Int64.Type}, {"Revenue", type number}, {"Rush Shipment", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Rush Shipment"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

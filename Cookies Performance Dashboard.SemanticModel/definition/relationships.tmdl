@@ -1,0 +1,9 @@
+relationship ecec22cb-3033-494d-9d2b-73ce547c3f6d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Orders.'Order Date'
+	toColumn: LocalDateTable_334d5635-f47e-4e9e-858a-399ec1e330cf.Date
+
+relationship AutoDetected_9e8bc53b-cb23-4092-ab3d-98e8e6897368
+	fromColumn: Orders.'Customer ID'
+	toColumn: Customers.'Customer ID'
+
